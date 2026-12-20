@@ -13,6 +13,7 @@ let schema = new Schema({
   },
   password: { type: String, required: true },
   country: { type: String, required: true },
+  role: { type: String, enum: ["user", "admin"], default: "user" },
 });
 
 let User = model(collection, schema);

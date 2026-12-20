@@ -1,9 +1,10 @@
 import joi from "joi";
 
 let signinSchema = joi.object({
-  mail: joi.string().required().messages({
+  mail: joi.string().trim().email().required().messages({
     "any.required": "Mail is required",
     "string.empty": "Mail is required",
+    "string.email": "Mail must be a valid email address.",
   }),
   password: joi.string().required().min(8).max(40).messages({
     "string.min": "Password must have at least 8 characters.",

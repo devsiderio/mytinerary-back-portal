@@ -5,6 +5,13 @@ export default async (req, res) => {
     let oneActivity = await Activity.findOne({
       _id: req.params.id,
     }).select("name photo itinerary_id");
+    if (!oneActivity) {
+      return res.status(404).json({
+        success: false,
+        message: "Activity not found",
+        response: null,
+      });
+    }
     return res.status(200).json({
       success: true,
       message: "Activity found!",

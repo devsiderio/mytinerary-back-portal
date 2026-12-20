@@ -1,23 +1,20 @@
 import express from "express";
-import create from "../controllers/users/create.js";
 import read from "../controllers/users/read.js";
 import readOne from "../controllers/users/readOne.js";
 import update from "../controllers/users/update.js";
 import destroy from "../controllers/users/destroy.js";
+import { requireAuth, requireAdmin } from "../middlewares/auth.js";
 
 let router = express.Router();
-
-//CREATE
-router.post("/signup", create);
 
 //READ
 router.get("/", read);
 router.get("/:user_id", readOne);
 
-//UPDATE
-router.put("/:u_id", update);
+//UPDATE (solo admin)
+router.put("/:u_id", requireAuth, requireAdmin, update);
 
-//DESTROY
-router.delete("/:id", destroy);
+//DESTROY (solo admin)
+router.delete("/:id", requireAuth, requireAdmin, destroy);
 
 export default router;
