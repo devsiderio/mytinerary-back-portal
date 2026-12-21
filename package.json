@@ -5,11 +5,11 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19"
   },
   "scripts": {
     "start": "node ./bin/www.js",
-    "dev": "nodemon ./bin/www.js",
+    "dev": "node --watch ./bin/www.js",
     "admin": "node ./scripts/make-admin.js",
     "users": "node ./models/data/users.js",
     "cities": "node ./models/data/cities.js",
@@ -17,21 +17,16 @@
     "activities": "node ./models/data/activities.js"
   },
   "dependencies": {
-    "bcrypt": "^5.1.1",
-    "cookie-parser": "~1.4.4",
-    "cors": "^2.8.5",
-    "debug": "~2.6.9",
-    "dotenv": "^16.3.1",
-    "ejs": "^3.1.9",
-    "express": "^4.18.2",
-    "http-errors": "~1.6.3",
-    "joi": "^17.10.1",
-    "joi-oid": "^1.1.2",
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "debug": "^4.4.3",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "joi": "^18.3.2",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^7.4.2",
-    "morgan": "~1.9.1",
-    "nodemon": "^3.0.1",
-    "passport": "^0.6.0",
+    "mongoose": "^9.13.6",
+    "morgan": "^1.12.1",
+    "passport": "^0.7.0",
     "passport-jwt": "^4.0.1"
   }
 }

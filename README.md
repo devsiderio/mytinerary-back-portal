@@ -52,6 +52,8 @@ npm run admin -- correo@ejemplo.com
 
 ## 🛠️ Instalación local
 
+Requisito: Node.js 20.19 o superior.
+
 ```bash
 # Clonar repositorio
 git clone https://github.com/devsiderio/mytinerary-back-portal.git
