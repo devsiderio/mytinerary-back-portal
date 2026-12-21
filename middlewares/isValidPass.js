@@ -1,11 +1,11 @@
-import { hashSync } from 'bcrypt'
+import { hash } from "bcrypt";
 
-export default (req,res,next)=> {
-    try {
-        let hashPassword = hashSync(req.body.password,10)
-        req.body.password = hashPassword
-        return next()
-    } catch (error) {
-        return next(error)
-    }
-}
+export default async (req, res, next) => {
+  try {
+    const hashPassword = await hash(req.body.password, 10);
+    req.body.password = hashPassword;
+    return next();
+  } catch (error) {
+    return next(error);
+  }
+};

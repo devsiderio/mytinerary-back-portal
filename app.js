@@ -20,7 +20,9 @@ const allowedOrigins = (
   .filter(Boolean);
 
 // MIDDLEWARES (funciones)
-app.use(logger(process.env.NODE_ENV === "production" ? "combined" : "dev"));
+if (process.env.NODE_ENV !== "test") {
+  app.use(logger(process.env.NODE_ENV === "production" ? "combined" : "dev"));
+}
 app.use(express.json({ limit: "100kb" }));
 app.use(cors({ origin: allowedOrigins }));
 

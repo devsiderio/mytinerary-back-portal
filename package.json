@@ -10,6 +10,7 @@
   "scripts": {
     "start": "node ./bin/www.js",
     "dev": "node --watch ./bin/www.js",
+    "test": "node --test",
     "admin": "node ./scripts/make-admin.js",
     "users": "node ./models/data/users.js",
     "cities": "node ./models/data/cities.js",
