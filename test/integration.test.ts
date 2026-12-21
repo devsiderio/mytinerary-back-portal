@@ -305,3 +305,93 @@ test("borrar requiere admin y limpia los recursos", { skip }, async () => {
   const signout = await api("POST", "/api/auth/signout", undefined, ctx.adminToken);
   assert.equal(signout.status, 200);
 });
+
+test("editar y borrar usuarios: solo admin, sin cambiar rol ni contraseña", { skip }, async () => {
+  const signup = await api<string>("POST", "/api/auth/signup", {
+    name: "Otro",
+    lastName: "Usuario",
+    country: "Argentina",
+    photo: "https://example.com/otro.png",
+    mail: "otro.integracion@example.com",
+    password: "12345678",
+  });
+  assert.equal(signup.status, 201);
+
+  const regularSignin = await api<{ token?: string }>("POST", "/api/auth/signin", {
+    mail: "otro.integracion@example.com",
+    password: "12345678",
+  });
+  assert.equal(regularSignin.status, 200);
+  const regularToken = regularSignin.data.response?.token;
+  assert.ok(regularToken);
+
+  const users = mongoose.connection.collection("users");
+  const target = await users.findOne({ mail: "otro.integracion@example.com" });
+  assert.ok(target);
+  const userId = String(target._id);
+  const originalHash = target.password;
+
+  const asUser = await api(
+    "PUT",
+    `/api/users/${userId}`,
+    { name: "No permitido" },
+    regularToken
+  );
+  assert.equal(asUser.status, 403);
+
+  const updated = await api<{ name?: string; role?: string }>(
+    "PUT",
+    `/api/users/${userId}`,
+    {
+      name: "Nombre Nuevo",
+      role: "admin",
+      password: "texto-plano",
+    },
+    ctx.adminToken
+  );
+  assert.equal(updated.status, 200);
+  assert.equal(updated.data.response?.name, "Nombre Nuevo");
+
+  const stored = await users.findOne({ mail: "otro.integracion@example.com" });
+  assert.ok(stored);
+  assert.equal(stored.role, "user");
+  assert.equal(stored.password, originalHash);
+  assert.notEqual(stored.password, "texto-plano");
+
+  const deleteAsUser = await api(
+    "DELETE",
+    `/api/users/${userId}`,
+    undefined,
+    regularToken
+  );
+  assert.equal(deleteAsUser.status, 403);
+
+  const deleted = await api("DELETE", `/api/users/${userId}`, undefined, ctx.adminToken);
+  assert.equal(deleted.status, 200);
+
+  const afterDelete = await api("GET", `/api/users/${userId}`);
+  assert.equal(afterDelete.status, 404);
+
+  const missing = await api(
+    "DELETE",
+    "/api/users/000000000000000000000000",
+    undefined,
+    ctx.adminToken
+  );
+  assert.equal(missing.status, 404);
+});
+
+test("los errores de validación de Mongoose responden genérico", { skip }, async () => {
+  const originalError = console.error;
+  console.error = () => {};
+  try {
+    const res = await api("POST", "/api/cities", { country: "Solo país" }, ctx.adminToken);
+    assert.equal(res.status, 500);
+    assert.equal(res.data.message, "Internal server error");
+    const json = JSON.stringify(res.data);
+    assert.equal(json.includes("validation"), false);
+    assert.equal(json.includes("foundation"), false);
+  } finally {
+    console.error = originalError;
+  }
+});

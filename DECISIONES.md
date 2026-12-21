@@ -12,7 +12,7 @@
 - **Errores genéricos**: el manejador central devuelve `Internal server error` en 500 y `Invalid request` en errores 4xx, sin exponer detalles internos.
 - **Validación y whitelist**: Joi valida registro e inicio de sesión (incluido formato de email); creación y actualización usan `utils/pickFields.ts` con listas de campos permitidos. Al crear una ciudad sin `admin_id`, se usa el admin autenticado.
 - **Mongoose 9**: se usa `returnDocument: "after"` en `findOneAndUpdate` y `QueryFilter<T>` en las consultas; los seeds convierten strings a `Date`/`ObjectId` explícitamente y cierran la conexión al terminar.
-- **Pruebas**: 13 con `node:test` sin base (seguridad, validación, Joi, bcrypt) + 4 de integración contra MongoDB si `TEST_MONGO_URL` está definida; en CI se usa el servicio `mongo:8` de GitHub Actions y en local se pueden correr con un contenedor o MongoDB de prueba. No se agregó `mongodb-memory-server` para no descargar binarios en cada entorno.
+- **Pruebas**: 13 con `node:test` sin base (seguridad, validación, Joi, bcrypt) + 7 de integración contra MongoDB si `TEST_MONGO_URL` está definida (incluye seeds y `make-admin`); en CI se usa el servicio `mongo:8` de GitHub Actions y en local se pueden correr con un contenedor o MongoDB de prueba. `npm test` usa `--test-concurrency=1` para que las pruebas de integración no compartan base. No se agregó `mongodb-memory-server` para no descargar binarios en cada entorno.
 - **CI**: GitHub Actions con Node 22 ejecuta `npm ci`, `npm run typecheck`, `npm run build` y `npm test` con MongoDB 8 como servicio.
 
 ## Lecciones
@@ -26,6 +26,5 @@
 
 - El logout es stateless: aunque el token vence en 24 h, sigue siendo válido hasta ese vencimiento. Si hiciera falta revocación inmediata, agregar lista negra o rotación con refresh tokens en BD.
 - Evaluar cookies `httpOnly` + `Secure` + `SameSite=None` entre Vercel y Render (requiere `credentials: true`, validación de Origin/CSRF y quitar el token de `localStorage`).
-- Los scripts de seed se probaron a mano contra MongoDB local (3 usuarios, 16 ciudades, 18 itinerarios, 54 actividades), pero no están automatizados en CI.
-- Ampliar integración a actualizaciones/borrados de usuarios y casos de error de validación de Mongoose.
-- `tsc` compila a `dist/`; confirmar en Render que el Build Command personalizado esté configurado antes de depender de `npm start`.
+- Los scripts de seed están cubiertos por `test/seeds.test.ts` contra MongoDB de prueba (3 usuarios, 16 ciudades, 18 itinerarios, 54 actividades) y corren en CI.
+- `tsc` compila a `dist/`; en Render hay que configurar Build Command `npm ci && npm run build` y Start Command `npm start` (pendiente de confirmar en el panel de Render; hasta entonces el servicio deployado sigue con la versión anterior).

@@ -12,7 +12,7 @@
     "dev": "tsx watch ./bin/www.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "build": "tsc -p tsconfig.build.json",
-    "test": "node --import tsx --test test/*.test.ts",
+    "test": "node --import tsx --test --test-concurrency=1 test/*.test.ts",
     "admin": "tsx ./scripts/make-admin.ts",
     "users": "tsx ./models/data/users.ts",
     "cities": "tsx ./models/data/cities.ts",

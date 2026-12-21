@@ -108,10 +108,10 @@ npm run admin -- correo@ejemplo.com
 npm test
 ```
 
-Son 17 pruebas:
+Son 20 pruebas:
 
 - 13 unitarias/de API sin base de datos (protección de escrituras, validación, CORS, manejo de errores, rol admin, modelo User, bcrypt).
-- 4 de integración contra MongoDB (registro, login, JWT de 24 h, rol admin, CRUD de ciudad, itinerario y actividad, respuestas públicas sin datos sensibles). Se ejecutan si `TEST_MONGO_URL` está definida; en CI se usa un servicio `mongo:8` de GitHub Actions. Localmente:
+- 7 de integración contra MongoDB: registro, login, JWT de 24 h, rol admin, CRUD de ciudad, itinerario y actividad, edición y borrado de usuarios solo para admin, errores genéricos de validación de Mongoose, respuestas públicas sin datos sensibles y ejecución de los 4 seeds + `make-admin` con conteos esperados (3 usuarios, 16 ciudades, 18 itinerarios, 54 actividades). Se ejecutan si `TEST_MONGO_URL` está definida; en CI se usa un servicio `mongo:8` de GitHub Actions. Localmente:
 
 ```bash
 TEST_MONGO_URL=mongodb://127.0.0.1:27017/mytinerary_test npm test
