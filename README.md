@@ -1,87 +1,126 @@
+# MyTinerary API
 
-# MyTinerary API ⚙️
+API REST de MyTinerary: ciudades, itinerarios y actividades de viaje, con usuarios y autenticación con JWT.
 
-API REST desarrollada para gestionar la lógica de negocio, autenticación y persistencia de datos de MyTinerary.
+- **Demo del frontend:** [https://mytinerary-portal.vercel.app](https://mytinerary-portal.vercel.app)
+- **Repositorio del frontend:** [devsiderio/mytinerary-portal](https://github.com/devsiderio/mytinerary-portal)
+- **API deployada:** [https://mytinerary-devsiderio.onrender.com/api/](https://mytinerary-devsiderio.onrender.com/api/)
 
-**🔗 Frontend asociado:** [https://github.com/devsiderio/mytinerary-portal](https://github.com/devsiderio/mytinerary-portal)  
-**🔗 Demo:** [https://mytinerary-portal.vercel.app](https://mytinerary-portal.vercel.app)  
-**🔗 API deployada:** [https://mytinerary-devsiderio.onrender.com/api/](https://mytinerary-devsiderio.onrender.com/api/)
+## Tecnologías
 
----
+- Node.js 20.19 o superior + Express 5
+- MongoDB + Mongoose 9
+- Autenticación con JSON Web Tokens (`jsonwebtoken` 9 + `passport-jwt`)
+- bcrypt 6 para contraseñas, Joi 18 para validación
+- CORS configurable, dotenv 18 y morgan
 
-## 🚀 Tecnologías
+Todas las dependencias son de software libre con licencias permisivas (MIT y similares).
 
-- **Node.js** + **Express** — Servidor rápido y escalable
-- **MongoDB** + **Mongoose** — Base de datos NoSQL con modelado robusto
-- **Passport.js** — Estrategia de autenticación JWT
-- **Bcrypt** — Encriptación segura de contraseñas
-- **JOI** — Validación de datos de entrada
-- **CORS** — Orígenes permitidos configurables (solo los del frontend)
-- **Dotenv** — Gestión de variables de entorno
+## Puesta en marcha
 
----
-
-## 📋 Modelos de datos
-
-| Recurso | Descripción |
-|---------|-------------|
-| **User** | Autenticación, roles (user/admin), datos de perfil |
-| **City** | Destinos turísticos con foto, país y descripción |
-| **Itinerary** | Planes de viaje (precio, duración, likes, tags, autor) |
-| **Activity** | Actividades específicas dentro de cada itinerario |
-
----
-
-## 🔐 Seguridad
-
-- Autenticación con JWT (Bearer token) y contraseñas hasheadas con bcrypt.
-- Las lecturas son públicas; crear, editar y borrar ciudades, itinerarios, actividades y usuarios requiere un token con rol `admin`.
-- Solo `/api/auth/signup`, `/api/auth/signin` y las lecturas públicas responden sin token.
-- Los endpoints de usuarios nunca devuelven contraseñas ni mails.
-- Validación de entrada con JOI en registro e inicio de sesión; las actualizaciones aceptan solo campos permitidos.
-- CORS restringido a los orígenes de `CORS_ORIGINS`.
-- El manejador de errores no expone detalles internos.
-
-Para dar rol `admin` a un usuario ya registrado:
+Requisitos: Node.js 20.19+ y una base MongoDB accesible.
 
 ```bash
-npm run admin -- correo@ejemplo.com
-```
-
----
-
-## 🛠️ Instalación local
-
-Requisito: Node.js 20.19 o superior.
-
-```bash
-# Clonar repositorio
 git clone https://github.com/devsiderio/mytinerary-back-portal.git
-
-# Entrar a la carpeta descargada
 cd mytinerary-back-portal
-
-# Instalar dependencias
 npm install
-
-# Copiar el ejemplo de variables de entorno y completar los valores
 cp .env.example .env
+# completar LINK_DB y SECRET_KEY en .env
+npm run dev
 ```
 
-## Variables de entorno
+El servidor escucha en `http://localhost:8080` por defecto.
+
+### Variables de entorno
 
 | Variable | Descripción |
 |----------|-------------|
 | `PORT` | Puerto del servidor (por defecto `8080`) |
 | `LINK_DB` | Cadena de conexión de MongoDB (obligatoria) |
 | `SECRET_KEY` | Clave para firmar los tokens JWT (obligatoria) |
-| `CORS_ORIGINS` | Orígenes del navegador permitidos, separados por coma |
+| `CORS_ORIGINS` | Orígenes del navegador permitidos, separados por coma. Por defecto `http://localhost:5173,https://mytinerary-portal.vercel.app` |
 
-## Ejecutar
+El servidor no arranca si faltan `LINK_DB` o `SECRET_KEY`.
+
+### Scripts
+
+| Comando | Qué hace |
+|---------|----------|
+| `npm run dev` | Desarrollo con `node --watch` |
+| `npm start` | Producción con Node |
+| `npm test` | Pruebas con el runner integrado de Node |
+| `npm run admin -- correo@ejemplo.com` | Da rol `admin` a un usuario registrado |
+| `npm run users`, `cities`, `itineraries`, `activities` | Cargan datos de ejemplo en MongoDB |
+
+## Seguridad
+
+- Las lecturas (ciudades, itinerarios, actividades y perfiles públicos) son públicas.
+- Crear, editar o borrar recursos requiere un token JWT válido con rol `admin`; el rol `user` recibe `403`. Las rutas de escritura sin token responden `401`.
+- Las respuestas de usuarios nunca incluyen contraseñas ni mails.
+- Validación de entrada con Joi en registro e inicio de sesión; las actualizaciones solo aceptan campos permitidos (no se puede cambiar el rol ni la contraseña por la API).
+- Las búsquedas escapan expresiones regulares y el manejador de errores no expone detalles internos.
+- CORS restringido a `CORS_ORIGINS`; `x-powered-by` desactivado.
+- Limitación conocida: el cierre de sesión elimina el token del cliente, pero un JWT sigue siendo válido hasta su vencimiento (7 días) porque no hay lista de revocación del lado del servidor.
+
+### Rol admin
+
+Los usuarios nuevos se crean con rol `user`. Para habilitar las escrituras:
 
 ```bash
-npm run dev
+npm run admin -- correo@ejemplo.com
 ```
+
+### Endpoints principales
+
+| Método | Ruta | Acceso |
+|--------|------|--------|
+| `POST` | `/api/auth/signup` | Público |
+| `POST` | `/api/auth/signin` | Público |
+| `POST` | `/api/auth/token` | Token JWT |
+| `POST` | `/api/auth/signout` | Token JWT |
+| `GET` | `/api/cities`, `/api/cities/carousel`, `/api/cities/:city_id` | Público |
+| `POST`, `PUT`, `DELETE` | `/api/cities` | Admin |
+| `GET` | `/api/itineraries` | Público |
+| `POST`, `PUT`, `DELETE` | `/api/itineraries` | Admin |
+| `GET` | `/api/activities`, `/api/activities/:id` | Público |
+| `POST`, `PUT`, `DELETE` | `/api/activities` | Admin |
+| `GET` | `/api/users`, `/api/users/:user_id` | Público (sin mails ni contraseñas) |
+| `PUT`, `DELETE` | `/api/users` | Admin |
+
+## Modelos
+
+| Recurso | Campos principales |
+|---------|--------------------|
+| **User** | `name`, `lastName`, `mail`, `photo`, `country`, `password` (hash bcrypt), `role` (`user` / `admin`) |
+| **City** | `country`, `foundation`, `population`, `photo`, `city`, `description`, `smalldescription`, `featuredLocation`, `admin_id` |
+| **Itinerary** | `name`, `city_id`, `price`, `duration`, `tags`, `photo` |
+| **Activity** | `name`, `photo`, `itinerary_id` |
+
+## Pruebas
+
+```bash
+npm test
+```
+
+Son 13 pruebas con `node:test` que no necesitan MongoDB: protegen las escrituras sin token, validación de registro, CORS, ocultamiento de errores internos, rol admin, modelo User y bcrypt. Las operaciones reales contra MongoDB y el login completo no están cubiertos por estas pruebas.
+
+## Estructura
+
+```
+bin/www.js          arranque: valida entorno, conecta MongoDB y levanta el servidor
+app.js              middlewares, CORS y rutas /api
+routes/             definición de rutas públicas y protegidas
+controllers/        lógica por recurso (activities, auth, cities, itineraries, users)
+middlewares/        auth, validación, passport, errores
+models/             esquemas Mongoose y datos de ejemplo
+schemas/            validaciones Joi
+scripts/            utilidades (make-admin)
+test/               pruebas de integración livianas
+```
+
+## Deploy
+
+En Render (o cualquier hosting de Node) configurar `LINK_DB`, `SECRET_KEY`, `CORS_ORIGINS` y dejar que la plataforma defina `PORT`. Comando de inicio: `npm start`.
 
 ## Autor y licencia
 
