@@ -3,7 +3,7 @@ import City from "../../models/City.js";
 export default async (req, res, next) => {
   try {
     let all = await City.find({}, "city photo")
-      .sort({ fundation: -1 })
+      .sort({ foundation: -1 })
       .limit(16);
 
     let count = await City.countDocuments();

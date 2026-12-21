@@ -5,21 +5,22 @@ import readOne from "../controllers/cities/readOne.js";
 import update from "../controllers/cities/update.js";
 import destroy from "../controllers/cities/destroy.js";
 import carousel from "../controllers/cities/carousel.js";
+import { requireAuth, requireAdmin } from "../middlewares/auth.js";
 
 let router = express.Router();
 
-//CREATE
-router.post("/", create);
+//CREATE (solo admin)
+router.post("/", requireAuth, requireAdmin, create);
 
 //READ
 router.get("/", read);
 router.get("/carousel", carousel);
 router.get("/:city_id", readOne);
 
-//UPDATE
-router.put("/:u_id", update);
+//UPDATE (solo admin)
+router.put("/:u_id", requireAuth, requireAdmin, update);
 
-//DESTROY
-router.delete("/:id", destroy);
+//DESTROY (solo admin)
+router.delete("/:id", requireAuth, requireAdmin, destroy);
 
 export default router;

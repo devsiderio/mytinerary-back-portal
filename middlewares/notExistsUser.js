@@ -7,9 +7,10 @@ export default async (req, res, next) => {
       "-_id -__v -password"
     );
     if (!one) {
-      return res.status(400).json({
+      // Mismo mensaje genérico que una contraseña incorrecta para no revelar si el mail está registrado.
+      return res.status(401).json({
         success: false,
-        message: "User has not been registered.",
+        message: "Invalid credentials",
         response: null,
       });
     } else {
