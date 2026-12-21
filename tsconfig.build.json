@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "dist",
+    "rootDir": ".",
+    "sourceMap": true
+  },
+  "include": [
+    "app.ts",
+    "bin/**/*.ts",
+    "config/**/*.ts",
+    "controllers/**/*.ts",
+    "middlewares/**/*.ts",
+    "models/**/*.ts",
+    "routes/**/*.ts",
+    "schemas/**/*.ts",
+    "scripts/**/*.ts",
+    "types/**/*.d.ts",
+    "utils/**/*.ts"
+  ],
+  "exclude": ["node_modules", "dist", "test"]
+}

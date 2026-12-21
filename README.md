@@ -8,11 +8,13 @@ API REST de MyTinerary: ciudades, itinerarios y actividades de viaje, con usuari
 
 ## Tecnologías
 
-- Node.js 20.19 o superior + Express 5
+- TypeScript 6.0.3 estricto sobre Node.js 20.19 o superior (ESM, `NodeNext`)
+- Express 5
 - MongoDB + Mongoose 9
 - Autenticación con JSON Web Tokens (`jsonwebtoken` 9 + `passport-jwt`)
 - bcrypt 6 para contraseñas, Joi 18 para validación
 - CORS configurable, dotenv 18 y morgan
+- `tsx` solo en desarrollo, pruebas y scripts; `tsc` compila a `dist/` para producción
 
 Todas las dependencias son de software libre con licencias permisivas (MIT y similares).
 
@@ -39,6 +41,7 @@ El servidor escucha en `http://localhost:8080` por defecto.
 | `LINK_DB` | Cadena de conexión de MongoDB (obligatoria) |
 | `SECRET_KEY` | Clave para firmar los tokens JWT (obligatoria) |
 | `CORS_ORIGINS` | Orígenes del navegador permitidos, separados por coma. Por defecto `http://localhost:5173,https://mytinerary-portal.vercel.app` |
+| `TEST_MONGO_URL` | Solo para pruebas de integración: URL de una MongoDB de prueba. Si no está, esas pruebas se saltean |
 
 El servidor no arranca si faltan `LINK_DB` o `SECRET_KEY`.
 
@@ -46,9 +49,11 @@ El servidor no arranca si faltan `LINK_DB` o `SECRET_KEY`.
 
 | Comando | Qué hace |
 |---------|----------|
-| `npm run dev` | Desarrollo con `node --watch` |
-| `npm start` | Producción con Node |
-| `npm test` | Pruebas con el runner integrado de Node |
+| `npm run dev` | Desarrollo con `tsx watch` |
+| `npm run typecheck` | Chequeo de tipos con `tsc --noEmit` |
+| `npm run build` | Compila TypeScript a `dist/` |
+| `npm start` | Producción: `node ./dist/bin/www.js` |
+| `npm test` | Pruebas con el runner de Node y `tsx` |
 | `npm run admin -- correo@ejemplo.com` | Da rol `admin` a un usuario registrado |
 | `npm run users`, `cities`, `itineraries`, `activities` | Cargan datos de ejemplo en MongoDB |
 
@@ -57,10 +62,11 @@ El servidor no arranca si faltan `LINK_DB` o `SECRET_KEY`.
 - Las lecturas (ciudades, itinerarios, actividades y perfiles públicos) son públicas.
 - Crear, editar o borrar recursos requiere un token JWT válido con rol `admin`; el rol `user` recibe `403`. Las rutas de escritura sin token responden `401`.
 - Las respuestas de usuarios nunca incluyen contraseñas ni mails.
-- Validación de entrada con Joi en registro e inicio de sesión; las actualizaciones solo aceptan campos permitidos (no se puede cambiar el rol ni la contraseña por la API).
+- Los tokens JWT vencen a las 24 horas; el frontend los renueva con `POST /api/auth/token` mientras la sesión esté activa.
+- Validación de entrada con Joi en registro e inicio de sesión; las actualizaciones solo aceptan campos permitidos y los errores de creación no exponen detalles internos.
 - Las búsquedas escapan expresiones regulares y el manejador de errores no expone detalles internos.
 - CORS restringido a `CORS_ORIGINS`; `x-powered-by` desactivado.
-- Limitación conocida: el cierre de sesión elimina el token del cliente, pero un JWT sigue siendo válido hasta su vencimiento (7 días) porque no hay lista de revocación del lado del servidor.
+- Limitación conocida: el cierre de sesión elimina el token del cliente, pero un JWT robado sigue siendo válido hasta su vencimiento (máximo 24 horas) porque no hay lista de revocación del lado del servidor.
 
 ### Rol admin
 
@@ -102,25 +108,40 @@ npm run admin -- correo@ejemplo.com
 npm test
 ```
 
-Son 13 pruebas con `node:test` que no necesitan MongoDB: protegen las escrituras sin token, validación de registro, CORS, ocultamiento de errores internos, rol admin, modelo User y bcrypt. Las operaciones reales contra MongoDB y el login completo no están cubiertos por estas pruebas.
+Son 17 pruebas:
+
+- 13 unitarias/de API sin base de datos (protección de escrituras, validación, CORS, manejo de errores, rol admin, modelo User, bcrypt).
+- 4 de integración contra MongoDB (registro, login, JWT de 24 h, rol admin, CRUD de ciudad, itinerario y actividad, respuestas públicas sin datos sensibles). Se ejecutan si `TEST_MONGO_URL` está definida; en CI se usa un servicio `mongo:8` de GitHub Actions. Localmente:
+
+```bash
+TEST_MONGO_URL=mongodb://127.0.0.1:27017/mytinerary_test npm test
+```
 
 ## Estructura
 
 ```
-bin/www.js          arranque: valida entorno, conecta MongoDB y levanta el servidor
-app.js              middlewares, CORS y rutas /api
-routes/             definición de rutas públicas y protegidas
+app.ts              middlewares, CORS y rutas /api
+bin/www.ts          arranque: valida entorno, conecta MongoDB y levanta el servidor
+config/env.ts       lectura validada de variables de entorno
 controllers/        lógica por recurso (activities, auth, cities, itineraries, users)
 middlewares/        auth, validación, passport, errores
 models/             esquemas Mongoose y datos de ejemplo
+routes/             definición de rutas públicas y protegidas
 schemas/            validaciones Joi
 scripts/            utilidades (make-admin)
-test/               pruebas de integración livianas
+types/              augmentation de Express (req.user, req.token)
+utils/pickFields.ts selección de campos permitidos
+test/               pruebas de API e integración
 ```
 
-## Deploy
+## Deploy en Render
 
-En Render (o cualquier hosting de Node) configurar `LINK_DB`, `SECRET_KEY`, `CORS_ORIGINS` y dejar que la plataforma defina `PORT`. Comando de inicio: `npm start`.
+Variables: `LINK_DB`, `SECRET_KEY` y `CORS_ORIGINS` (Render define `PORT`).
+
+- **Build Command:** `npm ci && npm run build`
+- **Start Command:** `npm start`
+
+El build compila a `dist/`; si el servicio de Render no ejecuta el build, `npm start` falla porque `dist/` no existe.
 
 ## Autor y licencia
 

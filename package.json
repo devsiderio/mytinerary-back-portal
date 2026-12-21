@@ -8,14 +8,16 @@
     "node": ">=20.19"
   },
   "scripts": {
-    "start": "node ./bin/www.js",
-    "dev": "node --watch ./bin/www.js",
-    "test": "node --test",
-    "admin": "node ./scripts/make-admin.js",
-    "users": "node ./models/data/users.js",
-    "cities": "node ./models/data/cities.js",
-    "itineraries": "node ./models/data/itineraries.js",
-    "activities": "node ./models/data/activities.js"
+    "start": "node ./dist/bin/www.js",
+    "dev": "tsx watch ./bin/www.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "node --import tsx --test test/*.test.ts",
+    "admin": "tsx ./scripts/make-admin.ts",
+    "users": "tsx ./models/data/users.ts",
+    "cities": "tsx ./models/data/cities.ts",
+    "itineraries": "tsx ./models/data/itineraries.ts",
+    "activities": "tsx ./models/data/activities.ts"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
@@ -29,5 +31,18 @@
     "morgan": "^1.12.1",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/cors": "^2.8.19",
+    "@types/debug": "^4.1.13",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/morgan": "^1.9.10",
+    "@types/node": "^22.20.8",
+    "@types/passport": "^1.0.17",
+    "@types/passport-jwt": "^4.0.2",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3"
   }
 }
