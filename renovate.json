@@ -1,0 +1,41 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":dependencyDashboard", ":semanticCommits"],
+  "timezone": "America/Argentina/Buenos_Aires",
+  "schedule": ["before 8am on monday"],
+  "minimumReleaseAge": "3 days",
+  "labels": ["dependencias"],
+  "prConcurrentLimit": 4,
+  "prHourlyLimit": 2,
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on the first day of the month"]
+  },
+  "packageRules": [
+    {
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "dependencias de desarrollo (minor y patch)",
+      "automerge": false
+    },
+    {
+      "matchUpdateTypes": ["major"],
+      "groupName": "actualizaciones mayores",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "matchUpdateTypes": ["pin", "digest"],
+      "groupName": "pins y digests"
+    },
+    {
+      "matchDatasources": ["github-actions"],
+      "groupName": "GitHub Actions"
+    }
+  ],
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "labels": ["seguridad"],
+    "schedule": ["at any time"]
+  },
+  "osvVulnerabilityAlerts": true
+}
